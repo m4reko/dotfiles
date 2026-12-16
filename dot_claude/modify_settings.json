@@ -9,6 +9,7 @@ current=$(cat)
 [ -n "$current" ] || current='{}'
 
 printf '%s\n' "$current" | jq --indent 2 '. * {
+  "env": { "CLAUDE_CODE_SCROLL_SPEED": "0.25" },
   "permissions": { "defaultMode": "auto" },
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" },
   "enabledPlugins": {
