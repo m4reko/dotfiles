@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "darwin" -}}
+{{- $brewfile := includeTemplate "Brewfile.tmpl" . -}}
+#!/bin/sh
+# Runs again whenever the rendered Brewfile changes. Brewfile hash: {{ $brewfile | sha256sum }}
+set -eu
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Homebrew is not installed; skipping the Brewfile. Install it from https://brew.sh and run chezmoi apply again." >&2
+  exit 0
+fi
+
+brew bundle --file=- <<'BREWFILE'
+{{ $brewfile }}
+BREWFILE
+{{ end -}}

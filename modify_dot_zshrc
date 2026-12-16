@@ -1,0 +1,13 @@
+#!/bin/sh
+# Adds lines to ~/.zshrc without replacing it: installers (Homebrew, nvm,
+# OrbStack, rustup) write their own lines there, and a work layer may add more.
+set -eu
+
+current=$(cat)
+[ -n "$current" ] && printf '%s\n' "$current"
+
+ensure() {
+  printf '%s\n' "$current" | grep -qxF "$1" || printf '%s\n' "$1"
+}
+
+ensure 'eval "$(direnv hook zsh)"'

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Merges these keys into ~/.claude/settings.json without replacing it: Claude
+# Code writes to the file itself (/config, approved permissions), and a work
+# layer may add plugins and permissions. Keys are added or overwritten, never
+# removed.
+set -eu
+
+current=$(cat)
+[ -n "$current" ] || current='{}'
+
+printf '%s\n' "$current" | jq --indent 2 '. * {
+  "permissions": { "defaultMode": "auto" },
+  "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" },
+  "enabledPlugins": {
+    "pyright-lsp@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true
+  },
+  "tui": "fullscreen",
+  "preferredNotifChannel": "terminal_bell",
+  "agentPushNotifEnabled": true
+}'

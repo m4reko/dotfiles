@@ -1,0 +1,7 @@
+[user]
+	name = Markus Wesslén
+	email = markus.wesslen@gmail.com
+[push]
+	autoSetupRemote = true
+[alias]
+	pushf = push --force-with-lease --force-if-includes
