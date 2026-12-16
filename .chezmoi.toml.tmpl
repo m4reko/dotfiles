@@ -1,4 +1,6 @@
 {{- /* Asked once per machine at `chezmoi init`; answers are kept in ~/.config/chezmoi/chezmoi.toml. */ -}}
 {{- $claudeCodeChannel := promptChoiceOnce . "claudeCodeChannel" "Claude Code release channel" (list "stable" "latest") "stable" -}}
+{{- $work := promptBoolOnce . "work" "Is this a work machine (adds the private dotfiles-work layer)" false -}}
 [data]
     claudeCodeChannel = {{ $claudeCodeChannel | quote }}
+    work = {{ $work }}

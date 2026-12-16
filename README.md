@@ -16,6 +16,11 @@ also runs `brew bundle` with the [`Brewfile`](Brewfile.tmpl) if Homebrew is inst
 `claude-code`, `latest` → `claude-code@latest`) and keeps the answer in
 `~/.config/chezmoi/chezmoi.toml`. To change it later, edit `claudeCodeChannel` in that file.
 
+It also asks whether this is a work machine. If so, every apply ends by applying a private work
+layer (a second chezmoi instance in `~/.local/share/chezmoi-work`): the first time it signs in
+with `gh` if needed and clones it, and `chezmoi update` pulls it too. The answer is `work` in the
+same file.
+
 ## What it manages
 
 | Target | How |

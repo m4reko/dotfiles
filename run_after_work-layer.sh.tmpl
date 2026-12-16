@@ -1,0 +1,28 @@
+{{ if .work -}}
+#!/bin/sh
+# Work machines: applies the private dotfiles-work repo as a second chezmoi
+# instance after this layer, so one install sets up both. Runs on every apply;
+# `chezmoi update` pulls the work layer too.
+set -eu
+
+repo=https://github.com/m4reko/dotfiles-work.git
+work() {
+  chezmoi --source "$HOME/.local/share/chezmoi-work" \
+    --config "$HOME/.config/chezmoi-work/chezmoi.toml" \
+    --persistent-state "$HOME/.config/chezmoi-work/chezmoistate.boltdb" "$@"
+}
+
+if [ ! -d "$HOME/.local/share/chezmoi-work/.git" ]; then
+  if ! command -v gh >/dev/null 2>&1; then
+    echo "work layer: gh is not installed; install it and run chezmoi apply again." >&2
+    exit 0
+  fi
+  gh auth status >/dev/null 2>&1 || gh auth login --git-protocol https --web
+  gh auth setup-git
+  work init --apply "$repo"
+elif [ "${CHEZMOI_COMMAND:-}" = update ]; then
+  work update
+else
+  work apply
+fi
+{{ end -}}
