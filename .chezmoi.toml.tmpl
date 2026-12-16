@@ -1,6 +1,9 @@
 {{- /* Asked once per machine at `chezmoi init`; answers are kept in ~/.config/chezmoi/chezmoi.toml. */ -}}
+{{- $email := promptStringOnce . "email" "Git commit email" "markus.wesslen@gmail.com" -}}
+{{- if not $email }}{{ $email = "markus.wesslen@gmail.com" }}{{ end -}}
 {{- $claudeCodeChannel := promptChoiceOnce . "claudeCodeChannel" "Claude Code release channel" (list "stable" "latest") "stable" -}}
 {{- $work := promptBoolOnce . "work" "Is this a work machine (adds the private dotfiles-work layer)" false -}}
 [data]
+    email = {{ $email | quote }}
     claudeCodeChannel = {{ $claudeCodeChannel | quote }}
     work = {{ $work }}

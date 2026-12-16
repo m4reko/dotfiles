@@ -12,9 +12,10 @@ That installs chezmoi, clones this repo to `~/.local/share/chezmoi` and applies 
 also runs `brew bundle` with the [`Brewfile`](Brewfile.tmpl) if Homebrew is installed (install
 [Homebrew](https://brew.sh) first to get the apps and tools too).
 
-`init` asks once per machine which Claude Code release channel to install (`stable` →
-`claude-code`, `latest` → `claude-code@latest`) and keeps the answer in
-`~/.config/chezmoi/chezmoi.toml`. To change it later, edit `claudeCodeChannel` in that file.
+`init` asks once per machine for the git commit email (default: the personal address) and which
+Claude Code release channel to install (`stable` → `claude-code`, `latest` →
+`claude-code@latest`), and keeps the answers in `~/.config/chezmoi/chezmoi.toml`. To change them
+later, edit `email` or `claudeCodeChannel` in that file.
 
 It also asks whether this is a work machine. If so, every apply ends by applying a private work
 layer (a second chezmoi instance in `~/.local/share/chezmoi-work`): the first time it signs in
@@ -25,7 +26,7 @@ same file.
 
 | Target | How |
 | --- | --- |
-| `~/.config/git/config` | name, email, `push.autoSetupRemote`, `git pushf` (force-with-lease) |
+| `~/.config/git/config` | name, the email asked at init, `push.autoSetupRemote`, `git pushf` (force-with-lease) |
 | `~/.config/git/ignore` | global gitignore for personal Claude Code files |
 | `~/.zshrc` | adds the direnv hook; the rest of the file is left alone |
 | `~/.claude/CLAUDE.md` | adds global instructions for Claude Code; the rest is left alone |
@@ -37,8 +38,6 @@ same file.
 instead of replacing it, because installers and Claude Code write to those files too. They only
 add or overwrite; removing something here does not remove it from machines that already have it.
 
-Git identity lives in `~/.config/git/config`, which `~/.gitconfig` overrides, so a machine can
-use a different email in `~/.gitconfig`.
 
 ## Day to day
 
