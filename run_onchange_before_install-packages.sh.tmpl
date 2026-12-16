@@ -1,7 +1,7 @@
 {{ if eq .chezmoi.os "darwin" -}}
 {{- $brewfile := includeTemplate "Brewfile.tmpl" . -}}
 #!/bin/sh
-# Runs again whenever the rendered Brewfile changes. Brewfile hash: {{ $brewfile | sha256sum }}
+# chezmoi runs this again whenever the Brewfile below changes.
 set -eu
 
 if ! command -v brew >/dev/null 2>&1; then

@@ -13,23 +13,12 @@ skip() { echo "fork-right: not forking: $*"; exit 0; }
 [ -n "${HC_TERMINAL_ID:-}" ] || skip "no HC_TERMINAL_ID (not in a herdr core terminal)"
 command -v herdr-app >/dev/null || skip "herdr-app is not installed"
 command -v hc >/dev/null || skip "hc is not installed"
+command -v jq >/dev/null || skip "jq is not installed"
 
 # herdr core also hosts terminals the app does not show; only a terminal with
 # a pane in the open app window counts.
-pane=$(herdr-app ls 2>/dev/null | /usr/bin/python3 -c '
-import json, sys
-term = sys.argv[1]
-try:
-    spaces = json.load(sys.stdin)["spaces"]
-except Exception:
-    sys.exit(0)
-for s in spaces:
-    for t in s["tabs"]:
-        for x in t["terminals"]:
-            if x.get("terminal") == term and x.get("pane"):
-                print(x["pane"])
-                sys.exit(0)
-' "$HC_TERMINAL_ID") || true
+pane=$(herdr-app ls 2>/dev/null | jq -r --arg t "$HC_TERMINAL_ID" \
+  'first(.spaces[].tabs[].terminals[] | select(.terminal == $t and .pane) | .pane) // empty') || true
 [ -n "$pane" ] || skip "terminal $HC_TERMINAL_ID has no pane in the Herdr app window"
 
 log="${TMPDIR:-/tmp}/herdr-fork-right.log"
@@ -37,12 +26,8 @@ log="${TMPDIR:-/tmp}/herdr-fork-right.log"
 # never load and a different node can win on PATH. Keychain items trust
 # specific binaries, so MCP servers would then prompt for the keychain password.
 # Passing this session's PATH keeps the fork on the same tools.
-args=$(/usr/bin/python3 -c '
-import json, sys
-print(json.dumps({"direction": "right", "pane": sys.argv[1],
-                  "argv": ["/usr/bin/env", "PATH=" + sys.argv[3], "claude",
-                           "--resume", sys.argv[2], "--fork-session"]}))
-' "$pane" "$CLAUDE_CODE_SESSION_ID" "$PATH")
+args=$(jq -cn --arg pane "$pane" --arg sid "$CLAUDE_CODE_SESSION_ID" --arg path "$PATH" \
+  '{direction: "right", pane: $pane, argv: ["/usr/bin/env", "PATH=\($path)", "claude", "--resume", $sid, "--fork-session"]}')
 
 # The short sleep lets the session report "working" before hc wait checks it.
 nohup /bin/bash -c '

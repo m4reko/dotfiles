@@ -8,8 +8,7 @@ set -eu
 repo=https://github.com/m4reko/dotfiles-work.git
 work() {
   chezmoi --source "$HOME/.local/share/chezmoi-work" \
-    --config "$HOME/.config/chezmoi-work/chezmoi.toml" \
-    --persistent-state "$HOME/.config/chezmoi-work/chezmoistate.boltdb" "$@"
+    --config "$HOME/.config/chezmoi-work/chezmoi.toml" "$@"
 }
 
 if [ ! -d "$HOME/.local/share/chezmoi-work/.git" ]; then

@@ -28,15 +28,19 @@ same file.
 | --- | --- |
 | `~/.config/git/config` | name, the email asked at init, `push.autoSetupRemote`, `git pushf` (force-with-lease) |
 | `~/.config/git/ignore` | global gitignore for personal Claude Code files |
-| `~/.zshrc` | adds the direnv hook; the rest of the file is left alone |
-| `~/.claude/CLAUDE.md` | adds global instructions for Claude Code; the rest is left alone |
+| `~/.zshrc` | adds the direnv hook, and on work machines the `chezmoi-work` alias; the rest of the file is left alone |
+| `~/.claude/CLAUDE.md` | global instructions for Claude Code, between `<!-- dotfiles -->` markers; the rest is left alone |
 | `~/.claude/settings.json` | merges preferences and plugins in; other keys are left alone |
 | `~/.claude/statusline.sh` | status line: context use, branch, folder, usage limits |
 | `~/.claude/commands/fork-right.md`, `~/.claude/scripts/herdr-fork-right.sh` | `/fork-right`: fork the session into a new pane in the Herdr app |
+| `~/.claude/commands/dotfiles-add.md` | `/dotfiles-add`: have Claude add a setting, section or file from this machine to the right layer |
 
-`~/.zshrc`, `CLAUDE.md` and `settings.json` are `modify_` scripts: they add to the existing file
-instead of replacing it, because installers and Claude Code write to those files too. They only
-add or overwrite; removing something here does not remove it from machines that already have it.
+`~/.zshrc`, `CLAUDE.md` and `settings.json` are `modify_` files: they change the existing file
+instead of replacing it, because installers, Claude Code and the work layer write to those files
+too. `~/.zshrc` lines and `settings.json` keys are only added or overwritten, so removing one here
+does not remove it from machines that already have it. In `CLAUDE.md`, everything between the
+markers is rewritten on every apply: edits there belong in the repo, and text removed from the
+repo is removed from the file.
 
 
 ## Day to day
@@ -45,6 +49,6 @@ add or overwrite; removing something here does not remove it from machines that 
 chezmoi diff        # what apply would change
 chezmoi apply       # apply it
 chezmoi update      # pull this repo and apply
-chezmoi re-add      # copy local edits of plain files back into the repo
+chezmoi re-add      # copy local edits of plain files back into the repo (or use /dotfiles-add)
 chezmoi cd          # shell in the repo
 ```
