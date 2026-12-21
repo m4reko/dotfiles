@@ -1,0 +1,18 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Adds lines to ~/.zprofile without replacing it: Homebrew's installer
+       writes its own `brew shellenv` line there. */ -}}
+{{- $lines := list
+      `export LANG="en_US.UTF-8"`
+      `export LC_MESSAGES="en_US.UTF-8"`
+      `export LC_NUMERIC="sv_SE.UTF-8"`
+      `export LC_TIME="sv_SE.UTF-8"`
+      `export LC_MONETARY="sv_SE.UTF-8"`
+      `export LC_COLLATE="sv_SE.UTF-8"`
+      `export LC_CTYPE="UTF-8"` -}}
+{{- $current := .chezmoi.stdin | trimAll "\n" -}}
+{{- if $current }}{{ $current }}
+{{ end -}}
+{{- range $lines -}}
+{{-   if not (has . (splitList "\n" $current)) }}{{ . }}
+{{ end -}}
+{{- end -}}
