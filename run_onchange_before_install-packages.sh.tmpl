@@ -4,9 +4,15 @@
 # chezmoi runs this again whenever the Brewfile below changes.
 set -eu
 
+# chezmoi may run from a shell that has not loaded Homebrew's environment yet,
+# as on a fresh Mac, so look in Homebrew's prefixes as well.
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+
 if ! command -v brew >/dev/null 2>&1; then
-  echo "Homebrew is not installed; skipping the Brewfile. Install it from https://brew.sh and run chezmoi apply again." >&2
-  exit 0
+  # A non-zero exit makes chezmoi run this script again on the next apply;
+  # exiting 0 would mark it done until the Brewfile changes.
+  echo "Homebrew is not installed; install it from https://brew.sh and run chezmoi apply again." >&2
+  exit 1
 fi
 
 brew bundle --file=- <<'BREWFILE'
