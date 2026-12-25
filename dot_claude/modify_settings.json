@@ -8,7 +8,18 @@ set -eu
 current=$(cat)
 [ -n "$current" ] || current='{}'
 
-printf '%s\n' "$current" | jq --indent 2 '. * {
+# Hook lists are appended to rather than merged with `*`, which would replace
+# the whole list and drop hooks other installers (such as herdr) put there.
+# osc7577 reports `claude --resume <id>` to the terminal (OSC 7577) so Herdr can
+# bring sessions back after a reboot; run_onchange_after_install-uv-tools installs it.
+printf '%s\n' "$current" | jq --indent 2 '
+def add_hook($event; $command):
+  .hooks[$event] = ((.hooks[$event] // [])
+    | if any(.[]?.hooks[]?; .command == $command) then .
+      else . + [{ "hooks": [{ "type": "command", "command": $command }] }] end);
+add_hook("SessionStart"; "osc7577 claude-hook")
+| add_hook("SessionEnd"; "osc7577 claude-hook")
+| . * {
   "env": { "CLAUDE_CODE_SCROLL_SPEED": "0.25" },
   "permissions": { "defaultMode": "auto" },
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" },
