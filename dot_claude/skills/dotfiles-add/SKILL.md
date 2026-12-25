@@ -1,9 +1,12 @@
 ---
-description: Add a setting, section or file from this machine to the dotfiles repos
+name: dotfiles-add
+description: Add a setting, section or file from this machine to the dotfiles repos (chezmoi). Use when asked to add, save, sync or track a config, setting, CLAUDE.md section, shell line, package or file in the dotfiles.
 argument-hint: what to add, e.g. "the Testing section of ~/.claude/CLAUDE.md"
 ---
 
 Add this to the dotfiles: $ARGUMENTS
+
+If nothing follows the colon above, add what I asked for in the conversation.
 
 The dotfiles are two chezmoi layers:
 
